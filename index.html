@@ -4,18 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apps von Martin Bilski</title>
+<meta name="description" content="Zwei ruhige Apps für iPhone: Taktbuch für den Tag, Satzbuch fürs Training.">
 <style>
-:root { color-scheme: light dark; }
-body { font: 17px/1.6 -apple-system, system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
-a { color: #ff8a1f; }
-li { margin: .6rem 0; }
+:root{--bg:#faf7f0;--ink:#1f2a2c;--mute:#5d6b6e;--card:#fff;--line:#e6e0d2;--acc:#d96a00;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#141516;--ink:#f1efe9;--mute:#9aa3a5;--card:#1d1f20;--line:#2c2f31;--acc:#ff8a1f}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:62rem;margin:0 auto;padding:4rem 1.25rem 3rem}
+header{max-width:36rem;margin-bottom:2.5rem}
+h1{font-size:clamp(2rem,5vw,2.8rem);line-height:1.15;margin:0 0 .6rem;letter-spacing:-.02em}
+header p{margin:0;color:var(--mute);font-size:1.1rem}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.25rem}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.card:focus-visible{outline:3px solid var(--acc)}
+.top{display:flex;gap:1rem;align-items:center;padding:1.4rem 1.4rem .6rem}
+.top img{width:64px;height:64px;border-radius:15px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+h2{margin:0;font-size:1.35rem}
+.top p{margin:.1rem 0 0;color:var(--mute);font-size:.95rem}
+.shot{height:20rem;margin:.8rem 1.4rem 0;overflow:hidden;border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--bg)}
+.shot img{width:100%;display:block}
+.more{padding:1rem 1.4rem;color:var(--acc);font-weight:600;border-top:1px solid var(--line);margin-top:auto}
+footer{margin-top:3rem;color:var(--mute);font-size:.9rem}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body>
-<h1>Apps</h1>
-<ul>
-  <li><a href="satzbuch/">Satzbuch</a> – Trainingstagebuch für iPhone und Apple Watch</li>
-  <li><a href="taktbuch-site/">Taktbuch</a> – Journal nach Papiervorlage</li>
-</ul>
+<main>
+<header>
+  <h1>Ruhige Apps für iPhone</h1>
+  <p>Eine für den Tag, eine fürs Training. Schlicht, schnell und ohne Schnickschnack.</p>
+</header>
+<div class="apps">
+  <a class="card" href="taktbuch-site/">
+    <div class="top"><img src="img/taktbuch-icon.png" alt="" width="64" height="64"><div><h2>Taktbuch</h2><p>Planer und Journal für iPhone und iPad</p></div></div>
+    <div class="shot"><img src="img/taktbuch-heute.png" alt="Taktbuch: Tagesseite mit Aufgaben, Erfolgen und Stimmung" loading="lazy"></div>
+    <span class="more">Mehr zu Taktbuch →</span>
+  </a>
+  <a class="card" href="satzbuch/">
+    <div class="top"><img src="img/satzbuch-icon.png" alt="" width="64" height="64"><div><h2>Satzbuch</h2><p>Trainingstagebuch für iPhone und Apple Watch</p></div></div>
+    <div class="shot"><img src="img/satzbuch-training.jpg" alt="Satzbuch: Training mit Sätzen und Wiederholungen" loading="lazy"></div>
+    <span class="more">Mehr zu Satzbuch →</span>
+  </a>
+</div>
+<footer>© Martin Bilski · <a href="taktbuch-site/impressum.html">Impressum</a> · <a href="taktbuch-site/datenschutz.html">Datenschutz</a></footer>
+</main>
 </body>
 </html>
