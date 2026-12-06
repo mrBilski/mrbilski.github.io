@@ -51,6 +51,13 @@ a { color: var(--accent); }
   box-shadow: 0 24px 60px rgba(0,0,0,0.18);
 }
 
+.watch { margin: 0; justify-self: center; width: min(220px, 60vw); }
+.watch img {
+  display: block; width: 100%; height: auto;
+  border: 14px solid #1d1d1f; border-radius: 34% / 30%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+}
+
 .feature { padding: 72px 20px; grid-template-columns: 0.9fr 1.1fr; }
 .feature.flip > figure { order: 2; }
 .feature ul { padding-left: 20px; color: var(--muted); }
