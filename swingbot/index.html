@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>swingbot – Handelsbot für US-Großwerte</title>
+<meta name="description" content="Handelsbot für zehn S&P-500-Werte: Ausbruch als Einstieg, 10 % Trailing-Stop als Ausstieg, Marktfilter über der 200-Tage-Linie. Backtest und Grenzen offengelegt.">
+<link rel="icon" href="../img/swingbot-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="backlink"><a href="../">← Apps von Martin Bilski</a></p>
+    <img class="icon" src="../img/swingbot-icon.png" alt="" width="76" height="76">
+    <h1>swingbot</h1>
+    <p class="lead">Kauft zehn liquide S&amp;P-500-Werte beim Ausbruch, verkauft sie 10&nbsp;%
+    unter ihrem Höchstkurs, und kauft gar nichts, solange der Gesamtmarkt unter seiner
+    200-Tage-Linie steht.</p>
+    <ul class="facts">
+      <li>Papierhandel seit 01.12.2026</li>
+      <li>Noch nie mit echtem Geld gelaufen</li>
+      <li>Open Source, 79 Tests</li>
+      <li>Interactive Brokers</li>
+    </ul>
+
+    <div class="chartcard">
+      <div class="charthead">
+        <h3>Backtest 2018–2026, Megacaps</h3>
+        <div class="legend">
+          <span><i style="background:var(--equity)"></i>Kapital</span>
+          <span><i style="background:var(--risk)"></i>Abstand zum Höchststand</span>
+        </div>
+      </div>
+      <div id="chart"></div>
+      <p class="small" style="margin:12px 0 0">Echte Backtest-Daten über 2.135 Handelstage,
+      Startkapital 10.000&nbsp;USD, Gebühren enthalten. <strong>Kein Nachweis künftiger
+      Ergebnisse</strong> — die Auswahl der Werte trägt Rückschaufehler, siehe unten.</p>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><div class="k">Endkapital</div><div class="v num">21.266 $</div></div>
+      <div class="tile"><div class="k">Rendite p.&nbsp;a.</div><div class="v num">9,29 %</div></div>
+      <div class="tile"><div class="k">Tiefster Einbruch</div><div class="v num risk">−27,4 %</div></div>
+      <div class="tile"><div class="k">Trades</div><div class="v num">159</div></div>
+      <div class="tile"><div class="k">Treffer</div><div class="v num">49,1 %</div></div>
+      <div class="tile"><div class="k">Ø Haltedauer</div><div class="v num">98 Tage</div></div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section>
+  <div class="wrap narrow">
+    <p class="tag">Worum es geht</p>
+    <h2>Die Rendite ist nicht das Argument</h2>
+    <p>Rund 7–9&nbsp;% pro Jahr liefert ein S&amp;P-500-ETF ohne jeden Aufwand. Das Argument für
+    diesen Bot ist der kleinere Einbruch — und dass jede Regel vorher an zwei sehr verschiedenen
+    Jahrzehnten gemessen wurde, einschließlich der Dotcom-Blase und 2008.</p>
+    <p><strong>Es ist</strong> ein Python-Programm, das während der US-Handelszeit jede Minute
+    zehn Aktien prüft und bei Bedarf über Interactive Brokers kauft oder verkauft. Es
+    entscheidet nach fünf festen Regeln, protokolliert jede Entscheidung mitsamt Begründung und
+    platziert seinen Ausstieg als echte Order beim Broker.</p>
+    <p><strong>Es ist nicht</strong> ein Produkt, keine Anlageberatung, kein Signaldienst und
+    keine Vorhersage. Die Parameter sind von Hand gewählt und mit einer Walk-Forward-Suche
+    gegengeprüft, die sich selbst verwirft, wenn sie den Ausgangsstand nicht stabil schlägt.</p>
+    <p><strong>Es handelt kein Daytrading.</strong> Eine Position liegt im Schnitt 98 Tage im
+    Depot. Das ist Absicht: die US-Pattern-Day-Trader-Regel verlangt ab vier Tagesgeschäften in
+    fünf Werktagen 25.000&nbsp;USD auf einem Margin-Konto. Diese Schwelle wird per Konstruktion
+    nie berührt.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <p class="tag">Die Entscheidung</p>
+    <h2>Fünf Regeln, jede Minute</h2>
+    <p>Für jedes der zehn Symbole läuft dieselbe Kette. Reißt sie an einer Stelle, ist der
+    Durchlauf beendet und der Bot tut nichts.</p>
+    <ol class="ladder">
+      <li>
+        <h3>Marktfilter</h3>
+        <p>Nur einsteigen, solange SPY über seiner 200-Tage-Linie geschlossen hat.</p>
+        <p class="formula">SPY Schluss &gt; SMA(200)</p>
+      </li>
+      <li>
+        <h3>Trendfilter</h3>
+        <p>Nur einsteigen, solange der Kurs über der eigenen 50-Tage-Linie liegt.</p>
+        <p class="formula">Kurs &gt; SMA(50)</p>
+      </li>
+      <li>
+        <h3>Ausbruch</h3>
+        <p>Kaufen, wenn der Kurs über das höchste Hoch der letzten 20 Tage steigt.</p>
+        <p class="formula">Kurs &gt; Donchian-Hoch(20)</p>
+      </li>
+      <li>
+        <h3>Positionsgröße</h3>
+        <p>Pro Trade stehen 2&nbsp;% des Kapitals als Risiko bereit — nicht als Kaufsumme.</p>
+        <p class="formula">Stück = Kapital × 0,02 ÷ (Kurs × 0,10)</p>
+      </li>
+      <li class="exit">
+        <h3>Trailing-Stop</h3>
+        <p>Verkaufen, sobald der Kurs 10&nbsp;% unter seinen höchsten Stand seit dem Einstieg
+        fällt. Der Stop wandert mit nach oben und nie nach unten.</p>
+        <p class="formula">Stop = Höchstkurs × 0,90</p>
+      </li>
+    </ol>
+    <p style="margin-top:26px">Zwei Bremsen kommen dazu: nach einem Ausstieg kauft der Bot
+    dasselbe Symbol am selben Tag nicht wieder, und fällt das Kapital 25&nbsp;% unter seinen
+    Höchststand, blockiert er neue Einstiege vollständig. Bestehende Positionen behalten ihren
+    Stop.</p>
+    <h3 style="margin-top:30px">Die Niveaus stammen aus abgeschlossenen Tagen</h3>
+    <p class="small">Die 200-, 50- und 20-Tage-Werte werden einmal pro Handelstag aus
+    <em>fertigen</em> Tageskerzen berechnet und bleiben dann fest. Der laufende Tag fließt nie
+    ein, sonst würde die Strategie sich selbst hinterherlaufen. Einzige Ausnahme ist der
+    Höchstkurs für den Stop: der läuft minütlich mit, weil ein Kurssprung innerhalb des Tages
+    sonst am Stop vorbeiginge.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="narrow">
+      <p class="tag">Positionsgröße</p>
+      <h2>Der Stop bestimmt, wie viel gekauft wird</h2>
+      <p>Die beiden Zahlen hängen zusammen, und das ist der am leichtesten zu übersehende Teil
+      der Strategie. Festgeschrieben ist das Risiko pro Trade, nicht die Kaufsumme. Wie viele
+      Aktien daraus werden, ergibt sich aus dem Abstand zum Stop.</p>
+    </div>
+    <div class="grid3">
+      <div>
+        <h3>Bei 10.000 USD Kapital</h3>
+        <p>2&nbsp;% Risiko sind 200&nbsp;USD. Bei einer Aktie zu 162&nbsp;USD und 10&nbsp;% Stop
+        riskiert jedes Stück 16,20&nbsp;USD.</p>
+        <p class="formula">200 ÷ 16,20 = 12 Stück</p>
+        <p>Kaufsumme 1.944&nbsp;USD, knapp 20&nbsp;% des Kapitals.</p>
+      </div>
+      <div>
+        <h3>Enger Stop, größere Position</h3>
+        <p>Derselbe Trade mit 15&nbsp;% Stop ergäbe nur 8 Stück. Deshalb schwankt das Depot mit
+        10&nbsp;% stärker, obwohl jeder einzelne Verlust kleiner ausfällt.</p>
+        <p>Genau das erklärt den tieferen Einbruch 2018–2026: 27,4 statt 23,4&nbsp;%.</p>
+      </div>
+      <div>
+        <h3>Mindestkapital</h3>
+        <p>Da nur ganze Aktien gekauft werden, braucht ein Titel mindestens das Fünffache seines
+        Kurses an Kapital, um überhaupt ein Stück zu ergeben.</p>
+        <p class="formula">Kapital ≥ Kurs × 5</p>
+        <p>Für die billigsten Titel rund 850&nbsp;USD, für alle zehn rund 2.400&nbsp;USD.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <p class="tag">Ausstieg</p>
+    <h2>Der Stop liegt beim Broker, nicht im Programm</h2>
+    <p>Sobald ein Kauf ausgeführt ist, platziert der Bot eine echte <code>TRAIL</code>-Order mit
+    Gültigkeit <code>GTC</code> bei Interactive Brokers. Der Ausstieg hängt danach nicht mehr am
+    laufenden Programm.</p>
+    <p>Das ist keine Theorie. Zwischen dem 1. und dem 6.&nbsp;Dezember 2026 stand das Gateway
+    drei Handelstage still, der Bot hing in einer Warteschleife, und der Rechner hätte ebenso
+    gut aus sein können. Die drei offenen Positionen waren durchgehend mit ihrem 10-%-Stop
+    abgesichert, weil die Order auf den Servern des Brokers lag.</p>
+    <p>Der Bot führt seinen eigenen Höchstkurs parallel mit, protokolliert beide und setzt die
+    Order neu, falls er sie beim Broker vermisst. Das ist der <em>eine</em> bewusste Unterschied
+    zum Backtest, der den Stop selbst simuliert.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="narrow">
+      <p class="tag">Backtest</p>
+      <h2>Zwei Jahrzehnte, zwei Watchlists</h2>
+      <p>Dieselbe Konfiguration, über sehr verschiedene Marktphasen. Startkapital jeweils
+      10.000&nbsp;USD, Vergleichsmaßstab SPY.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Universum / Zeitraum</th><th class="n">Endkapital</th><th class="n">p.&nbsp;a.</th><th class="n">Einbruch</th><th class="n">Trades</th><th class="n">Treffer</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Megacaps 2018–2026</td><td class="n">21.266 $</td><td class="n">9,29 %</td><td class="n">27,4 %</td><td class="n">159</td><td class="n">49,1 %</td></tr>
+          <tr><td>Megacaps 2000–2010</td><td class="n">18.468 $</td><td class="n">5,74 %</td><td class="n">24,5 %</td><td class="n">184</td><td class="n">41,3 %</td></tr>
+          <tr class="honest"><td>Dow-30 von 2000, 2000–2010<span class="mark">ehrlichste Zeile</span></td><td class="n">15.870 $</td><td class="n">4,29 %</td><td class="n">23,9 %</td><td class="n">297</td><td class="n">42,1 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="narrow">
+      <h3 style="margin-top:36px">Was diese Zahlen nicht sagen</h3>
+      <ul class="notes">
+        <li class="warn"><strong>Die beiden Megacap-Zeilen tragen Rückschaufehler.</strong>
+        Apple, Microsoft und Amazon sind die Gewinner von heute. Im Jahr 2000 wusste das
+        niemand. Die Dow-30-Zeile ist die ehrliche — und die schwächste.</li>
+        <li class="warn"><strong>Selbst die ist noch beschönigt.</strong> Kodak und das
+        vorinsolvente GM haben keine brauchbare Kurshistorie mehr. Die zwei Unternehmen, die
+        tatsächlich gescheitert sind, fehlen im Test.</li>
+        <li><strong>Der Marktfilter trägt am meisten bei.</strong> Ohne ihn verliert die
+        ehrliche Watchlist über 2000–2010 Geld. Er hört in den Jahren 2000–2002 und 2008 einfach
+        auf zu kaufen.</li>
+        <li><strong>Ein einzelnes Ergebnis ist eine Stichprobe, keine Prognose.</strong> Tauscht
+        man den Maßstab zwischen Index und ETF, ändert sich das Regimesignal an nur rund
+        3&nbsp;% der Tage — das Dow-Ergebnis bewegte sich dadurch von 7,1 auf 4,0&nbsp;% pro
+        Jahr.</li>
+        <li class="warn"><strong>An 89,9&nbsp;% aller Handelstage lag das Depot unter seinem
+        Höchststand.</strong> Nicht der Endbetrag ist das, was man aushalten muss, sondern diese
+        Zahl.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="narrow">
+      <p class="tag">159 Trades</p>
+      <h2>Selten recht haben, dann aber deutlich</h2>
+      <p>Die Strategie trifft in weniger als der Hälfte der Fälle. Sie funktioniert, weil die
+      Gewinner größer ausfallen als die Verlierer: der Stop begrenzt jeden Verlust, nach oben
+      gibt es keine Grenze.</p>
+      <div class="asym">
+        <div class="row"><span class="lab">78 Gewinner</span><span class="bar"><span class="win" style="width:100%"></span></span><span class="val">+14,32 %</span></div>
+        <div class="row"><span class="lab">81 Verlierer</span><span class="bar"><span class="loss" style="width:39.7%"></span></span><span class="val">−5,69 %</span></div>
+      </div>
+      <p class="small" style="margin-top:10px">Durchschnittliche Rendite je Trade, Balken
+      maßstabsgetreu zueinander.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Größte und kleinste Trades</th><th class="n">Rendite</th><th class="n">Tage</th><th class="n">Ergebnis</th></tr></thead>
+        <tbody>
+          <tr><td>GOOGL · 30.06.2025 → 05.02.2026</td><td class="n">+72,66 %</td><td class="n">220</td><td class="n">+129 $</td></tr>
+          <tr><td>GOOGL · 23.10.2020 → 04.10.2021</td><td class="n">+62,99 %</td><td class="n">346</td><td class="n">+99 $</td></tr>
+          <tr><td>XOM · 13.05.2025 → 08.04.2026</td><td class="n">+43,78 %</td><td class="n">330</td><td class="n">+1.484 $</td></tr>
+          <tr><td>AMZN · 03.05.2019 → 03.06.2019</td><td class="n">−10,04 %</td><td class="n">31</td><td class="n">−189 $</td></tr>
+          <tr><td>V · 01.02.2022 → 24.02.2022</td><td class="n">−10,70 %</td><td class="n">23</td><td class="n">−332 $</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="narrow">
+      <p class="small" style="margin-top:14px">Kein Verlust überschreitet 10,7&nbsp;% — das ist
+      der Stop bei der Arbeit. Dass ein Trade mit +72&nbsp;% nur 129&nbsp;USD einbringt und
+      einer mit +43&nbsp;% ganze 1.484&nbsp;USD, liegt an der Positionsgröße: 2&nbsp;% Risiko
+      auf ein damals kleines Depot gegen 2&nbsp;% auf ein gewachsenes. Gebühren über den
+      gesamten Lauf: 314,91&nbsp;USD bei 159 Trades.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="narrow">
+      <p class="tag">Sicherheit</p>
+      <h2>Was verhindert, dass es schlimm endet</h2>
+    </div>
+    <div class="grid3">
+      <div>
+        <h3>Echtgeld ist absichtlich unbequem</h3>
+        <p>Der Live-Modus braucht eine Datei namens <code>LIVE_TRADING_ACK</code>
+        <em>und</em> die von Hand eingetippte Kontonummer. Er benutzt eine eigene Datenbank.</p>
+      </div>
+      <div>
+        <h3>Papierkonto wird erzwungen</h3>
+        <p>Im Papiermodus verweigert der Bot den Start, wenn das Gateway in einem echten Konto
+        angemeldet ist. Diese Prüfung existiert, weil genau das einmal passiert ist.</p>
+      </div>
+      <div>
+        <h3>Verlustbremse</h3>
+        <p>Fällt das Kapital 25&nbsp;% unter seinen Höchststand, werden neue Einstiege gesperrt.
+        Offene Positionen behalten ihren Stop beim Broker.</p>
+      </div>
+      <div>
+        <h3>Notbremse</h3>
+        <p>Eine Datei namens <code>HALT</code> anlegen hält die Schleife beim nächsten Durchlauf
+        an. Kein Neustart, kein Deployment nötig.</p>
+      </div>
+      <div>
+        <h3>Jede Entscheidung im Protokoll</h3>
+        <p>Auch jedes Nichtstun, mit Begründung, Kurs und geltenden Niveaus — eine Zeile JSON
+        pro Symbol pro Minute.</p>
+      </div>
+      <div>
+        <h3>Neustart verliert nichts</h3>
+        <p>Positionen, Höchstkurse und Order-IDs liegen in SQLite. Nach einem Neustart übernimmt
+        der Bot, was er beim Broker tatsächlich findet — nicht, woran er sich erinnert.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <p class="tag">Aufbau</p>
+    <h2>Eine Funktion entscheidet</h2>
+    <p>Sie wird von beiden Seiten aufgerufen: vom Backtest und von der Live-Schleife. Nur
+    Datenquelle und Ausführung unterscheiden sich. Deshalb beschreiben die Backtest-Zahlen
+    tatsächlich das, was der laufende Bot tun würde.</p>
+<pre><code>src/swingbot/
+  domain/      Signale, Positionsgröße, Stop — reine Logik, kein I/O
+  strategy/    StrategyEngine.decide() — die eine Entscheidungsfunktion
+  backtest/    historischer Lauf, simulierter Broker, Kennzahlen
+  broker/      IBKR-Adapter (ib_async)
+  live/        Minutenschleife, SQLite-Zustand
+  safety/      Live-Sperre, Verlustbremse, HALT-Datei
+  research/    Walk-Forward-Suche, die sich selbst verwirft</code></pre>
+    <p class="small">79 Tests, die bei jedem Push laufen. Keiner berührt das Netz oder den
+    Broker: Kursdaten und Orders sind in den Tests durchgehend gefälscht, damit sie auch dann
+    etwas aussagen, wenn die Börse zu ist.</p>
+    <h3 style="margin-top:30px">Betrieb</h3>
+<pre><code>swingbot check --port 4002     Verbindung, Konto, Kursdaten prüfen — ohne Order
+swingbot backtest --from 2018-01-01 --to 2026-07-01
+swingbot paper                 Minutenschleife gegen das Papierkonto
+touch HALT                     anhalten</code></pre>
+    <ul class="notes">
+      <li><strong>IBKR Pro</strong>, nicht Lite — Lite hat keinen API-Zugang. Das Konto muss
+      eröffnet und finanziert sein, auch für den Zugang zum Papierkonto.</li>
+      <li class="warn">Ohne Marktdaten-Abo arbeitet der Bot mit <strong>15 Minuten
+      verzögerten</strong> Kursen. Für eine Minutenschleife mit 98 Tagen Haltedauer vertretbar,
+      vor Echtgeld aber eine bewusste Entscheidung.</li>
+      <li class="warn">Das IB Gateway startet sich täglich selbst neu und meldet dabei ab. Ohne
+      <em>Auto restart</em> steht der Bot danach still, bis sich jemand anmeldet.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="narrow">
+      <p class="tag">Stand am 6. Dezember 2026</p>
+      <h2>Noch im Papierhandel</h2>
+      <p>Der Bot läuft mit 10.000&nbsp;USD Rechenkapital gegen das Papierkonto. Vereinbart ist
+      ein Monat Papierhandel, danach wird ausgewertet. Drei Positionen sind offen, alle drei mit
+      einer 10-%-Trailing-Order beim Broker.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Position</th><th class="n">Stück</th><th class="n">Einstieg</th><th class="n">Schluss 04.12.</th><th class="n">G/V</th><th class="n">Stop</th></tr></thead>
+        <tbody>
+          <tr><td>V</td><td class="n">3</td><td class="n">366,90</td><td class="n">430,97</td><td class="n">+192,21 $</td><td class="n">397,91</td></tr>
+          <tr><td>AAPL</td><td class="n">3</td><td class="n">339,74</td><td class="n">345,87</td><td class="n">+18,39 $</td><td class="n">324,73</td></tr>
+          <tr><td>JNJ</td><td class="n">4</td><td class="n">273,09</td><td class="n">268,29</td><td class="n">−19,20 $</td><td class="n">261,18</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="narrow">
+      <p class="small" style="margin-top:14px">Zusammen 3.212&nbsp;USD eingesetzt,
+      +191,40&nbsp;USD (+5,96&nbsp;%). Lösen alle drei Stops auf diesem Stand aus, bleibt das
+      Ergebnis bei etwa null: der eingesperrte Gewinn von V deckt die Verluste der beiden
+      anderen.</p>
+      <p class="small"><strong>Der Marktfilter ist derzeit zu.</strong> SPY schloss am
+      4.&nbsp;Dezember bei 728,08 gegen eine 200-Tage-Linie von 734,43, also 0,86&nbsp;%
+      darunter. Solange das so bleibt, kauft der Bot nichts und verwaltet nur die drei offenen
+      Positionen.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="disclaimer"><strong>Keine Anlageberatung.</strong> Dies ist die Beschreibung eines
+    privaten Werkzeugs, kein Angebot und keine Empfehlung. Alle gezeigten Zahlen stammen aus
+    historischen Simulationen oder aus einem Papierhandelskonto. Mit echtem Geld hat dieses
+    Programm noch keine einzige Order ausgeführt. Wer automatisiert handelt, kann sein
+    eingesetztes Kapital vollständig verlieren.</p>
+    <p class="small">Backtests enthalten Gebühren, aber keine Slippage und keine Steuern.
+    Vergangene Wertentwicklung sagt nichts über künftige aus.</p>
+    <p><a href="../">Apps von Martin Bilski</a> · <a href="../satzbuch/impressum.html">Impressum</a> · <a href="../satzbuch/datenschutz.html">Datenschutz</a></p>
+  </div>
+</footer>
+
+<script>
+const DATA = [["2018-01-02",10000,0.0],["2018-01-17",10000,0.0],["2018-01-31",10000,0.0],["2018-02-14",10000,0.0],["2018-03-01",10000,0.0],["2018-03-15",10000,0.0],["2018-03-29",9913,-0.9],["2018-04-13",9968,-0.3],["2018-04-27",9862,-2.2],["2018-05-11",10182,0.0],["2018-05-25",10104,-0.9],["2018-06-11",10557,-0.2],["2018-06-25",10298,-2.8],["2018-07-10",10677,0.0],["2018-07-24",10976,0.0],["2018-08-07",10956,-1.5],["2018-08-21",10928,-1.8],["2018-09-05",11281,-1.6],["2018-09-19",11496,-0.3],["2018-10-03",11592,-1.0],["2018-10-17",10812,-7.7],["2018-10-31",10804,-7.8],["2018-11-14",10679,-8.8],["2018-11-29",10533,-10.1],["2018-12-14",10029,-14.4],["2018-12-31",9665,-17.5],["2019-01-15",9665,-17.5],["2019-01-30",9665,-17.5],["2019-02-13",9670,-17.4],["2019-02-28",9725,-17.0],["2019-03-14",10069,-14.0],["2019-03-28",10225,-12.7],["2019-04-11",10585,-9.6],["2019-04-26",10880,-7.1],["2019-05-10",10387,-11.3],["2019-05-24",10284,-12.2],["2019-06-10",10419,-11.1],["2019-06-24",10712,-8.6],["2019-07-09",10851,-7.4],["2019-07-23",11056,-5.6],["2019-08-06",10720,-8.5],["2019-08-20",11032,-5.8],["2019-09-04",11239,-4.1],["2019-09-18",11243,-4.0],["2019-10-02",10957,-6.5],["2019-10-16",11300,-3.5],["2019-10-30",11577,-1.2],["2019-11-13",11583,-1.1],["2019-11-27",11667,-0.6],["2019-12-12",11740,-0.0],["2019-12-27",12027,0.0],["2020-01-13",12293,0.0],["2020-01-28",12532,-0.9],["2020-02-11",12934,-1.0],["2020-02-26",12117,-7.6],["2020-03-11",11894,-9.3],["2020-03-25",11894,-9.3],["2020-04-08",11894,-9.3],["2020-04-23",11894,-9.3],["2020-05-07",11894,-9.3],["2020-05-21",11894,-9.3],["2020-06-05",12540,-4.4],["2020-06-19",11824,-9.9],["2020-07-06",12444,-5.1],["2020-07-20",12657,-3.5],["2020-08-03",12779,-2.6],["2020-08-17",13160,0.0],["2020-08-31",13674,-0.6],["2020-09-15",13337,-4.0],["2020-09-29",13039,-6.2],["2020-10-13",13640,-1.8],["2020-10-27",12954,-6.8],["2020-11-10",12933,-6.9],["2020-11-24",13387,-3.7],["2020-12-09",13337,-4.0],["2020-12-23",13403,-3.5],["2021-01-08",14091,0.0],["2021-01-25",13951,-2.1],["2021-02-08",13794,-3.2],["2021-02-23",14041,-1.4],["2021-03-09",14422,0.0],["2021-03-23",14192,-3.3],["2021-04-07",14906,0.0],["2021-04-21",15184,-0.4],["2021-05-05",15195,-0.3],["2021-05-19",15047,-2.8],["2021-06-03",15195,-1.8],["2021-06-17",15082,-2.6],["2021-07-01",15363,-0.7],["2021-07-16",15715,-0.4],["2021-07-30",15801,-0.9],["2021-08-13",15859,-0.6],["2021-08-27",15847,-1.0],["2021-09-13",15865,-1.0],["2021-09-27",15605,-2.6],["2021-10-11",15396,-3.9],["2021-10-25",15627,-2.5],["2021-11-08",16373,-0.2],["2021-11-22",16811,-0.9],["2021-12-07",16777,-1.1],["2021-12-21",16541,-2.5],["2022-01-05",16700,-2.6],["2022-01-20",15932,-7.1],["2022-02-03",15979,-6.8],["2022-02-17",15531,-9.4],["2022-03-04",14988,-12.6],["2022-03-18",14841,-13.5],["2022-04-01",15130,-11.8],["2022-04-18",14217,-17.1],["2022-05-02",14192,-17.2],["2022-05-16",14125,-17.6],["2022-05-31",14046,-18.1],["2022-06-14",13864,-19.2],["2022-06-29",14005,-18.3],["2022-07-14",13984,-18.4],["2022-07-28",13960,-18.6],["2022-08-11",13847,-19.2],["2022-08-25",13784,-19.6],["2022-09-09",13585,-20.8],["2022-09-23",13585,-20.8],["2022-10-07",13585,-20.8],["2022-10-21",13585,-20.8],["2022-11-04",13585,-20.8],["2022-11-18",13585,-20.8],["2022-12-05",13294,-22.5],["2022-12-19",12886,-24.9],["2023-01-04",13010,-24.1],["2023-01-19",12697,-26.0],["2023-02-02",13429,-21.7],["2023-02-16",13244,-22.8],["2023-03-03",13077,-23.7],["2023-03-17",12529,-26.9],["2023-03-28",12449,-27.4],["2023-03-31",12821,-25.2],["2023-04-17",12970,-24.4],["2023-05-01",13237,-22.8],["2023-05-15",13706,-20.1],["2023-05-30",13986,-18.4],["2023-06-13",14180,-17.3],["2023-06-28",14173,-17.3],["2023-07-13",14564,-15.1],["2023-07-27",14422,-15.9],["2023-08-10",14755,-14.0],["2023-08-24",14345,-16.3],["2023-09-08",14613,-14.8],["2023-09-22",14085,-17.9],["2023-10-06",13828,-19.4],["2023-10-20",13537,-21.1],["2023-11-03",13892,-19.0],["2023-11-17",14518,-15.3],["2023-12-04",14670,-14.4],["2023-12-18",14916,-13.0],["2024-01-03",14822,-13.6],["2024-01-18",15162,-11.6],["2024-02-01",15648,-8.7],["2024-02-15",15719,-8.3],["2024-03-01",16134,-5.9],["2024-03-15",16202,-5.5],["2024-04-01",16353,-4.6],["2024-04-15",15741,-8.2],["2024-04-29",15837,-7.6],["2024-05-13",16107,-6.1],["2024-05-28",16248,-5.2],["2024-06-11",16706,-2.6],["2024-06-26",17087,-0.4],["2024-07-11",17286,-1.8],["2024-07-25",16657,-5.4],["2024-08-08",16221,-7.8],["2024-08-22",16105,-8.5],["2024-09-06",16203,-7.9],["2024-09-20",16608,-5.6],["2024-10-04",16472,-6.4],["2024-10-18",16898,-4.0],["2024-11-01",16548,-6.0],["2024-11-15",17088,-2.9],["2024-12-02",17875,0.0],["2024-12-16",18069,0.0],["2024-12-31",17607,-2.6],["2025-01-16",17439,-3.5],["2025-01-31",18209,-0.1],["2025-02-14",18380,-0.5],["2025-03-03",18001,-2.6],["2025-03-17",17292,-6.4],["2025-03-31",17381,-5.9],["2025-04-14",17058,-7.7],["2025-04-29",17058,-7.7],["2025-05-13",16944,-8.3],["2025-05-28",16673,-9.8],["2025-06-11",17161,-7.1],["2025-06-26",17544,-5.0],["2025-07-11",17949,-2.8],["2025-07-25",18174,-1.6],["2025-08-08",18009,-2.5],["2025-08-22",18366,-0.6],["2025-09-08",18509,-1.0],["2025-09-22",18945,0.0],["2025-10-06",18751,-1.4],["2025-10-20",18517,-2.7],["2025-11-03",19058,0.0],["2025-11-17",18717,-3.5],["2025-12-02",19025,-1.9],["2025-12-16",18923,-2.4],["2025-12-31",19090,-1.6],["2026-01-15",18875,-2.7],["2026-01-30",19260,-0.7],["2026-02-13",19374,-2.3],["2026-03-02",19660,-0.9],["2026-03-16",19174,-3.3],["2026-03-30",19625,-1.1],["2026-04-14",19453,-1.9],["2026-04-28",20159,0.0],["2026-05-12",20742,-1.6],["2026-05-27",21076,-0.0],["2026-06-10",20451,-4.0],["2026-06-25",21105,-0.9],["2026-06-30",21266,-0.4]];
+
+(function chart() {
+  const host = document.getElementById("chart");
+  const W = 980, H = 340, L = 54, R = 16, T = 14, Bo = 26;
+  const split = 228;
+  const eq = DATA.map(d => d[1]), dd = DATA.map(d => d[2]);
+  const eqMax = 22000, eqMin = 9000, ddMin = -30;
+  const x = i => L + (W - L - R) * i / (DATA.length - 1);
+  const yE = v => T + (split - T) * (1 - (v - eqMin) / (eqMax - eqMin));
+  const yD = v => split + 30 + (H - Bo - split - 30) * (v / ddMin);
+
+  let g = "";
+  for (const v of [10000, 15000, 20000]) {
+    g += '<line class="gridline" x1="' + L + '" y1="' + yE(v) + '" x2="' + (W - R) + '" y2="' + yE(v) + '"/>'
+       + '<text class="axis" x="' + (L - 8) + '" y="' + (yE(v) + 3) + '" text-anchor="end">' + (v / 1000) + 'k</text>';
+  }
+  for (const v of [0, -15, -27.4]) {
+    g += '<line class="gridline" x1="' + L + '" y1="' + yD(v) + '" x2="' + (W - R) + '" y2="' + yD(v) + '" opacity="' + (v ? .6 : 1) + '"/>'
+       + '<text class="axis" x="' + (L - 8) + '" y="' + (yD(v) + 3) + '" text-anchor="end">' + (v === 0 ? "0" : v + " %") + '</text>';
+  }
+  let lastYear = "";
+  DATA.forEach((d, i) => {
+    const y = d[0].slice(0, 4);
+    if (y !== lastYear) {
+      lastYear = y;
+      g += '<text class="axis" x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + y + '</text>';
+    }
+  });
+
+  const eqPath = DATA.map((d, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + yE(d[1]).toFixed(1)).join("");
+  const ddPath = DATA.map((d, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + yD(d[2]).toFixed(1)).join("");
+  const ddArea = "M" + x(0) + " " + yD(0)
+    + DATA.map((d, i) => "L" + x(i).toFixed(1) + " " + yD(d[2]).toFixed(1)).join("")
+    + "L" + x(DATA.length - 1) + " " + yD(0) + "Z";
+
+  let wi = 0;
+  dd.forEach((v, i) => { if (v < dd[wi]) wi = i; });
+  const wx = x(wi), wd = DATA[wi];
+  const anchor = wx > W - 180 ? "end" : "start";
+  const ox = anchor === "end" ? -8 : 8;
+  const day = wd[0].slice(8) + "." + wd[0].slice(5, 7) + "." + wd[0].slice(0, 4);
+
+  host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Kapitalkurve des Backtests von 10.000 auf 21.266 USD, darunter der Abstand zum jeweiligen Höchststand; tiefster Einbruch 27,4 Prozent im März 2023.">'
+    + g
+    + '<path class="ddarea" d="' + ddArea + '"/>'
+    + '<path class="ddline" d="' + ddPath + '"/>'
+    + '<path class="eqline" d="' + eqPath + '"/>'
+    + '<line x1="' + wx + '" y1="' + yD(0) + '" x2="' + wx + '" y2="' + yD(dd[wi]) + '" stroke="var(--risk)" stroke-width="1.4"/>'
+    + '<circle cx="' + wx + '" cy="' + yD(dd[wi]) + '" r="2.8" fill="var(--risk)"/>'
+    + '<text class="callout" x="' + (wx + ox) + '" y="' + (yD(dd[wi]) - 7) + '" text-anchor="' + anchor + '">−27,4 % · ' + day + '</text>'
+    + '<circle cx="' + x(DATA.length - 1) + '" cy="' + yE(eq[eq.length - 1]) + '" r="3.4" fill="var(--equity)"/>'
+    + '<text class="axis" x="' + (x(DATA.length - 1) - 6) + '" y="' + (yE(eq[eq.length - 1]) - 9) + '" text-anchor="end" fill="var(--equity)" font-size="11">21.266 $</text>'
+    + '</svg>';
+})();
+</script>
+</body>
+</html>
