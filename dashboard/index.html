@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard – Tag, Woche und Jahr auf einen Blick</title>
+<meta name="description" content="Aufgaben, Mails, Gewohnheiten und Jahresziele in einer dunklen Übersicht für iPad, iPhone und PC. Die Daten liegen auf dem eigenen PC.">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="backlink"><a href="../">← Apps von Martin Bilski</a></p>
+    <img class="icon" src="img/icon.png" alt="" width="96" height="96">
+    <h1>Dashboard</h1>
+    <p class="lead">Mein Tag auf einen Blick: Aufgaben, Mails, Gewohnheiten und Jahresziele in einer Übersicht, auf iPad, iPhone und am PC. Die Daten liegen auf meinem eigenen Rechner, nicht in einer Cloud.</p>
+    <ul class="facts">
+      <li>iPad, iPhone und PC mit demselben Stand</li>
+      <li>Daten auf dem eigenen PC</li>
+      <li>Sprachsteuerung mit „Egon“</li>
+      <li>Persönliches Projekt, nicht im App Store</li>
+    </ul>
+    <figure class="screen hero-shot"><img src="img/heute-desktop.png" alt="Startseite am PC: Datum mit Tagesfortschritt, Top 3, Kopf leeren, Fokus-Timer, Schlaf und Gewohnheiten" width="1440" height="900"></figure>
+    <p class="small">Alle Screenshots zeigen Beispieldaten.</p>
+  </div>
+</header>
+
+<main>
+  <section class="feature wrap">
+    <figure class="phone"><img src="img/heute-iphone.jpg" alt="Startseite auf dem iPhone mit Tagesfortschritt und den drei wichtigsten Aufgaben" loading="lazy" width="600" height="1299"></figure>
+    <div>
+      <span class="tag">Heute</span>
+      <h2>Was heute zählt</h2>
+      <p>Die Startseite zeigt, was ansteht und was schon geschafft ist. Oben die drei wichtigsten Aufgaben, daneben der Fokus-Timer für die Aufgabe, die gerade dran ist.</p>
+      <ul>
+        <li>Tagesplan mit Uhrzeiten und freier Zeit bis zum Feierabend</li>
+        <li>Wasser, Schlaf, Bewegung, Lesen und Stimmung mit einem Tippen eintragen</li>
+        <li>Gewohnheiten abhaken, Streaks zählen mit</li>
+        <li>Ein Satz Tagebuch pro Tag</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap grid3">
+      <div>
+        <h3>Kopf leeren</h3>
+        <p>Gedanken zeilenweise eintippen oder sprechen. Claude macht daraus Aufgaben mit Kategorie, Termin und Dauer, ich wähle aus, was bleibt.</p>
+      </div>
+      <div>
+        <h3>Posteingang</h3>
+        <p>Der Agent liest neue Mails und schlägt vor, welche eine Antwort oder Erledigung brauchen. Mit einem Tippen wird daraus eine Aufgabe.</p>
+      </div>
+      <div>
+        <h3>Egon</h3>
+        <p>Auf iPad und iPhone hört die App auf „Egon“. Aufgaben anlegen, den Timer starten oder zur Woche wechseln, ohne etwas anzufassen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack wrap">
+    <div class="text">
+      <span class="tag">2027</span>
+      <h2>Das Jahr im Blick</h2>
+      <p>Ein Wort für das Jahr, ein paar Ziele mit kleinen Schritten und ein Lebensrad mit acht Bereichen von Körper bis Wachstum. Der niedrigste Bereich wird hervorgehoben: dort lohnt sich der nächste Schritt.</p>
+      <ul>
+        <li>Jahresziele mit Unterschritten und Fortschritt</li>
+        <li>Lebensrad als Netzdiagramm, jeder Bereich von 1 bis 10</li>
+        <li>Das Jahr in Pixeln: jeder Tag ein Kästchen in der Farbe seiner Stimmung</li>
+      </ul>
+    </div>
+    <figure class="screen"><img src="img/jahr-desktop.png" alt="Seite 2027 mit Wort des Jahres, Zielen und Lebensrad" loading="lazy" width="1440" height="900"></figure>
+  </section>
+
+  <section class="stack wrap">
+    <div class="text">
+      <span class="tag">Rückblick</span>
+      <h2>Jeden Sonntag zehn Minuten</h2>
+      <p>Der Wochenrückblick rechnet die Zahlen der Woche selbst zusammen: Schlaf, Wasser, Bewegung, Stimmung, erledigte Aufgaben und Fokus-Zeit. Dazu kommen jede Woche dieselben drei Fragen.</p>
+      <ul>
+        <li>Was lief gut? Was war schwer? Was nehme ich mir vor?</li>
+        <li>Gewohnheiten als „5 von 7“ statt einer Serie, die bei jeder Lücke auf null fällt</li>
+        <li>Die Sätze der Woche mit ihrer Stimmung</li>
+      </ul>
+    </div>
+    <figure class="screen"><img src="img/rueckblick-desktop.png" alt="Wochenrückblick mit Zahlen der Woche, Gewohnheiten und drei Fragen" loading="lazy" width="1440" height="900"></figure>
+  </section>
+
+  <section class="band">
+    <div class="wrap narrow">
+      <span class="tag">So funktioniert es</span>
+      <h2>Ein kleiner Agent auf dem PC</h2>
+      <p>Alle Daten liegen in einer Datei auf meinem Windows-PC. Dort läuft ein kleiner Node-Dienst, der Aufgaben und Tageswerte speichert und Mails abruft. iPad und iPhone holen sich den Stand alle zehn Sekunden, deshalb zeigen alle Geräte dasselbe.</p>
+      <p>Am PC läuft das Dashboard im Browser und lässt sich als eigene App installieren. Für das Sortieren der Gedanken, die Mail-Vorschläge und das Einrichten der Ziele schickt der Agent den jeweiligen Text an die Claude API von Anthropic. Alles andere bleibt auf dem PC.</p>
+      <p class="note">Gebaut mit Expo und React Native für iPad, iPhone und Web, der Agent mit Node.js. Ein privates Projekt für den eigenen Alltag, kein Produkt.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="../">Alle Apps</a></p>
+    <p class="small">Apple, iPad und iPhone sind Marken der Apple Inc. Claude ist eine Marke von Anthropic.</p>
+  </div>
+</footer>
+</body>
+</html>
