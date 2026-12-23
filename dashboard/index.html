@@ -14,9 +14,10 @@
     <p class="backlink"><a href="../">← Apps von Martin Bilski</a></p>
     <img class="icon" src="img/icon.png" alt="" width="96" height="96">
     <h1>New Me 27</h1>
-    <p class="lead">Mit dieser App steuere ich mein Jahr 2027: Handball, Cardio, Gesundheit, Kraft, Mobility und Arbeit. Aufgaben, Mails, Training und Jahresziele in einer Übersicht, auf iPad, iPhone und am PC. Die Daten liegen auf meinem eigenen Rechner, nicht in einer Cloud.</p>
+    <p class="lead">Mit dieser App steuere ich mein Jahr 2027: Handball, Cardio, Gesundheit, Kraft, Mobility, Arbeit und Finanzen. Aufgaben, Mails, Training und Jahresziele in einer Übersicht, auf iPad, iPhone und am PC. Die Daten liegen auf meinem eigenen Rechner, nicht in einer Cloud.</p>
     <ul class="facts">
-      <li>Sechs Lebensbereiche mit Zielen und Wochenplan</li>
+      <li>Sieben Lebensbereiche mit Zielen und Wochenplan</li>
+      <li>Check-up mit Claude, wenn es Zeit für einen Kurswechsel ist</li>
       <li>iPad, iPhone und PC mit demselben Stand</li>
       <li>Daten auf dem eigenen PC</li>
       <li>Sprachsteuerung mit „Egon“</li>
@@ -60,6 +61,20 @@
     </div>
   </section>
 
+  <section class="feature wrap">
+    <figure class="phone"><img src="img/ruhe-iphone.jpg" alt="Startseite auf dem iPhone im Modus „Mir wird’s zu viel“: nur drei Aufgaben, darunter „Alles andere darf warten (5)“" loading="lazy" width="600" height="1298"></figure>
+    <div>
+      <span class="tag">Entlasten</span>
+      <h2>Mir wird’s zu viel</h2>
+      <p>Manche Tage sind einfach zu voll. Ein Knopf auf der Startseite blendet alles aus bis auf drei Aufgaben. Der Rest steht nur noch als Zahl da: „Alles andere darf warten“.</p>
+      <ul>
+        <li>Rest des Tages mit einem Tippen auf morgen schieben</li>
+        <li>Kopf leeren direkt daneben</li>
+        <li>Gilt auf allen Geräten bis Mitternacht, auch offline</li>
+      </ul>
+    </div>
+  </section>
+
   <section class="stack wrap">
     <div class="text">
       <span class="tag">Bereiche</span>
@@ -77,7 +92,7 @@
     <div class="text">
       <span class="tag">2027</span>
       <h2>Das Jahr im Blick</h2>
-      <p>Ein Wort für das Jahr, Ziele mit kleinen Schritten je Bereich und ein Lebensrad mit den sechs Bereichen. Der niedrigste Bereich wird hervorgehoben: dort lohnt sich der nächste Schritt.</p>
+      <p>Ein Wort für das Jahr, Ziele mit kleinen Schritten je Bereich und ein Lebensrad mit den sieben Bereichen. Der niedrigste Bereich wird hervorgehoben: dort lohnt sich der nächste Schritt.</p>
       <ul>
         <li>Jahresziele mit Unterschritten und Fortschritt</li>
         <li>Lebensrad als Netzdiagramm, jeder Bereich von 1 bis 10</li>
@@ -101,13 +116,28 @@
     <figure class="screen"><img src="img/rueckblick-desktop.png" alt="Wochenrückblick mit Zahlen der Woche, Gewohnheiten und drei Fragen" loading="lazy" width="1440" height="900"></figure>
   </section>
 
+  <section class="stack wrap">
+    <div class="text">
+      <span class="tag">Ich</span>
+      <h2>Check-up statt Neujahrsvorsatz</h2>
+      <p>Alle paar Monate geht Claude mit mir im Gespräch alle sieben Bereiche durch: Wo stehe ich, wo will ich Ende des Jahres sein, was ist der nächste Schritt? Am Ende hake ich ab, welche Ziele sich ändern, welche fertig sind und welche neu dazukommen.</p>
+      <ul>
+        <li>Jeder Check-up bleibt gespeichert, nach 90 Tagen erinnert die Startseite an den nächsten</li>
+        <li>Vorsorge: Geburtsjahr und letzte Termine eintragen, was fällig wird, kommt als Aufgabe</li>
+        <li>Geburtstage sieben Tage vorher auf der Startseite, mit Knopf für die Geschenk-Aufgabe</li>
+        <li>Kontakte am PC als vCard importieren, Fotos bleiben auf dem Gerät</li>
+      </ul>
+    </div>
+    <figure class="screen"><img src="img/ich-desktop.png" alt="Seite Ich mit Beispieldaten: Geburtstage, Streaks und Vorsorge mit Check-up, Hautkrebs-Screening und Zahnarzt" loading="lazy" width="1440" height="900"></figure>
+  </section>
+
   <section class="band">
     <div class="wrap narrow">
       <span class="tag">So funktioniert es</span>
       <h2>Ein kleiner Agent auf dem PC</h2>
       <p>Alle Daten liegen in einer Datei auf meinem Windows-PC. Dort läuft ein kleiner Node-Dienst, der Aufgaben und Tageswerte speichert und Mails abruft. iPad und iPhone holen sich den Stand alle zehn Sekunden, deshalb zeigen alle Geräte dasselbe.</p>
       <p>Ist der PC unterwegs nicht erreichbar, arbeitet die App mit dem zuletzt geladenen Stand weiter. Abgehakte Aufgaben, neue Aufgaben, Wasser, Schlaf, Gewohnheiten und Trainingseinheiten merkt sie sich auf dem Gerät, auch über einen Neustart hinweg. Oben steht dann, wie viele Änderungen warten. Sobald die Verbindung wieder da ist, schickt die App sie der Reihe nach an den PC. Nur was Claude oder das Postfach braucht, ist offline gesperrt.</p>
-      <p>Am PC läuft das Dashboard im Browser und lässt sich als eigene App installieren. Für das Sortieren der Gedanken, die Mail-Vorschläge und das Einrichten der Ziele schickt der Agent den jeweiligen Text an die Claude API von Anthropic. Alles andere bleibt auf dem PC.</p>
+      <p>Am PC läuft das Dashboard im Browser und lässt sich als eigene App installieren. Für das Sortieren der Gedanken, die Mail-Vorschläge und den Check-up schickt der Agent den jeweiligen Text an die Claude API von Anthropic. Alles andere bleibt auf dem PC.</p>
       <p class="note">Gebaut mit Expo und React Native für iPad, iPhone und Web, der Agent mit Node.js. Ein privates Projekt für den eigenen Alltag, kein Produkt.</p>
     </div>
   </section>
